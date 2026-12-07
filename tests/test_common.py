@@ -1,7 +1,8 @@
 import unittest
+from itertools import permutations
 
 from fuzzysearch.common import Match, group_matches, GroupOfMatches, \
-    count_differences_with_maximum
+    count_differences_with_maximum, get_best_match_in_group
 from tests.compat import b
 
 
@@ -35,6 +36,27 @@ class TestGroupMatches(unittest.TestCase):
             group_matches(matches + [matches[1]]),
             [{m} for m in matches],
         )
+
+
+class TestBestMatchInGroup(unittest.TestCase):
+    def test_ties_choose_earliest_start_regardless_of_iteration_order(self):
+        matches = [Match(1, 5, 1, 'abcd'), Match(2, 6, 1, 'bcde'),
+                   Match(3, 7, 1, 'cdef')]
+        for order in permutations(matches):
+            with self.subTest(order=order):
+                self.assertEqual(get_best_match_in_group(order), matches[0])
+
+    def test_distance_takes_precedence_over_length_and_start(self):
+        best = Match(3, 5, 0, 'de')
+        self.assertEqual(get_best_match_in_group([
+            Match(1, 7, 1, 'bcdefg'), best,
+        ]), best)
+
+    def test_length_takes_precedence_over_start(self):
+        best = Match(3, 7, 1, 'defg')
+        self.assertEqual(get_best_match_in_group([
+            Match(1, 4, 1, 'bcd'), best,
+        ]), best)
 
 
 class TestCountDifferencesWithMaximumBase(object):

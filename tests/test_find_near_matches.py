@@ -28,6 +28,12 @@ class MockSearchClassFailsUnlessDefined(FuzzySearchBase):
 
 
 class TestFindNearMatches(unittest.TestCase):
+    def test_equally_good_matches_choose_earliest_start(self):
+        text = ('bruna ficava perto da casa de fátima e brincava de bola '
+                'perto da lagoa')
+        self.assertEqual(find_near_matches('d dê néká m', text, max_l_dist=10),
+                         [Match(18, 28, 7, ' da casa d')])
+
     def patch_concrete_search_classes(self):
         self.mock_search_exact = MockSearchClassFailsUnlessDefined()
         self.mock_find_near_matches_levenshtein = \

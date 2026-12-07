@@ -178,8 +178,10 @@ def group_matches(matches):
 
 
 def get_best_match_in_group(group):
-    """Get the longest match of those with the smallest distance."""
-    return min(group, key=lambda match: (match.dist, -(match.end - match.start)))
+    """Get the longest of the closest matches, choosing the earliest in a tie."""
+    return min(group, key=lambda match: (
+        match.dist, -(match.end - match.start), match.start,
+    ))
 
 
 def consolidate_overlapping_matches(matches):
