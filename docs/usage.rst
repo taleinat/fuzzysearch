@@ -26,7 +26,9 @@ class from ``fuzzysearch.common``.
 
 Many of these functions also often return many overlapping search results.
 These may be consolidated using the ``consolidate_overlapping_matches()``
-function, also found in the ``fuzzysearch.common`` module.
+function, also found in the ``fuzzysearch.common`` module. It selects the match
+with the smallest distance in each group, then the longest match if distances
+are equal. If distance and length are both equal, the earliest start is chosen.
 
 Finally, some of these functions are generator functions rather than returning
 a list. Wrap the call with ``list()`` if needed.
