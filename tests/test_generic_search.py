@@ -369,9 +369,12 @@ class TestGenericSearch(TestGenericSearchBase, unittest.TestCase):
                                   matched="jumped over the lazy dog".split())]),
             ((0, 1, 0, 1), []),
             ((0, 0, 1, 1), []),
-            # substitution = insertion + deletion; dist = 1 !!
-            ((0, 1, 1, 1), [Match(start=4, end=9, dist=1,
-                                  matched="jumped over the lazy dog".split())]),
+            # Without substitutions, replacing one word requires two edits.
+            ((0, 1, 1, 1), []),
+            ((0, 1, 1, 2), [
+                Match(start=4, end=9, dist=2,
+                      matched="jumped over the lazy dog".split()),
+            ]),
             ((1, 1, 1, 1), [Match(start=4, end=9, dist=1,
                                   matched="jumped over the lazy dog".split())]),
             ((2, 2, 2, 2), [Match(start=4, end=9, dist=1,

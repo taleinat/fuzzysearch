@@ -117,25 +117,30 @@ def _find_near_matches_generic_linear_programming(subsequence, sequence, search_
                             subseq_index=cand.subseq_index + 1,
                             l_dist=cand.l_dist + 1,
                         ))
-                    elif cand.n_dels < max_deletions and cand.n_ins < max_insertions:
-                        # add a candidate skipping both a sequence char and a
-                        # subsequence char
+                    elif (
+                        cand.n_dels < max_deletions and
+                        cand.n_ins < max_insertions and
+                        cand.l_dist + 2 <= max_l_dist
+                    ):
+                        # Without a substitution this requires two edits.
                         new_candidates.append(cand._replace(
                             n_ins=cand.n_ins + 1,
                             n_dels=cand.n_dels + 1,
                             subseq_index=cand.subseq_index + 1,
-                            l_dist=cand.l_dist + 1,
+                            l_dist=cand.l_dist + 2,
                         ))
                 else:
                     # cand.subseq_index == _subseq_len - 1
-                    if (
-                            cand.n_subs < max_substitutions or
-                            (
-                                cand.n_dels < max_deletions and
-                                cand.n_ins < max_insertions
-                            )
+                    if cand.n_subs < max_substitutions:
+                        yield make_match(cand.start, index + 1,
+                                         cand.l_dist + 1)
+                    elif (
+                        cand.n_dels < max_deletions and
+                        cand.n_ins < max_insertions and
+                        cand.l_dist + 2 <= max_l_dist
                     ):
-                        yield make_match(cand.start, index + 1, cand.l_dist + 1)
+                        yield make_match(cand.start, index + 1,
+                                         cand.l_dist + 2)
 
                 # try skipping subsequence chars
                 for n_skipped in range(1, min(max_deletions - cand.n_dels, max_l_dist - cand.l_dist) + 1):
