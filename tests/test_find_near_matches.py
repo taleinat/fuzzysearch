@@ -9,6 +9,25 @@ from fuzzysearch import find_near_matches, Match
 from fuzzysearch.common import FuzzySearchBase
 
 
+class TestRestrictedEditDistance(unittest.TestCase):
+    def test_interior_insertion_and_deletion_count_as_two(self):
+        limits = dict(max_substitutions=0, max_insertions=1, max_deletions=1)
+        self.assertEqual(
+            find_near_matches('ABCD', 'ABYD', max_l_dist=1, **limits), [],
+        )
+        self.assertEqual(
+            find_near_matches('ABCD', 'ABYD', max_l_dist=2, **limits),
+            [Match(start=0, end=4, dist=2, matched='ABYD')],
+        )
+
+    def test_final_insertion_and_deletion_count_as_two(self):
+        limits = dict(max_substitutions=0, max_insertions=1, max_deletions=1)
+        self.assertEqual(
+            find_near_matches('ABC', 'ABX', max_l_dist=1, **limits),
+            [Match(start=0, end=2, dist=1, matched='AB')],
+        )
+
+
 class MockSearchClassFailsUnlessDefined(FuzzySearchBase):
     UNDEFINED = object()
 
